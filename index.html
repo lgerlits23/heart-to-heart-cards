@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ближе друг к другу</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script&display=swap" rel="stylesheet">
+<style>
+body {
+  margin: 0;
+  font-family: 'Nunito', sans-serif;
+  background: #FFF8F3;
+  color: #4A3C31;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  padding: 20px;
+}
+h1 {
+  font-family: 'Dancing Script', cursive;
+  font-size: 3rem;
+  color: #7B68EE;
+  margin-bottom: 10px;
+  text-align: center;
+}
+p { text-align: center; max-width: 700px; margin-bottom: 10px; }
+button {
+  background: linear-gradient(135deg, #E0FFFF, #D8BFD8);
+  border: none;
+  border-radius: 30px;
+  padding: 12px 24px;
+  margin: 10px;
+  cursor: pointer;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  transition: all 0.3s ease;
+  font-size: 1rem;
+}
+button:hover { box-shadow: 0 6px 12px rgba(0,0,0,0.2); transform: translateY(-2px); }
+.categories, .cards { display: grid; gap: 15px; margin-top: 20px; }
+.categories { grid-template-columns: repeat(3, 1fr); }
+.category-card {
+  background: linear-gradient(135deg, #E0FFFF, #D8BFD8);
+  border-radius: 20px;
+  padding: 20px;
+  text-align: center;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  transition: all 0.3s ease;
+}
+.category-card:hover { transform: translateY(-3px); box-shadow: 0 6px 12px rgba(0,0,0,0.15); }
+.cards { grid-template-columns: repeat(5, 1fr); }
+.card { perspective: 1000px; cursor: pointer; }
+.card-inner {
+  position: relative;
+  width: 120px;
+  height: 160px;
+  text-align: center;
+  transition: transform 0.6s;
+  transform-style: preserve-3d;
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.card.flipped .card-inner { transform: rotateY(180deg); }
+.card-front, .card-back {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 10px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+  font-weight: bold;
+  font-size: 1.5rem;
+}
+.card-front {
+  color: #4A3C31;
+  border-radius: 15px;
+}
+.card-back {
+  transform: rotateY(180deg);
+  font-size: 0.9rem;
+  background-color: #fff;
+  border-radius: 15px;
+  padding: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.back-button {
+  background: #7B68EE; color: #fff;
+  margin-bottom: 10px;
+}
+
+/* Адаптивная версия */
+@media (max-width: 768px) {
+  .categories { grid-template-columns: repeat(2, 1fr); }
+  .cards { grid-template-columns: repeat(2, 1fr); }
+  .card-inner { width: 100px; height: 140px; }
+  h1 { font-size: 2.5rem; }
+}
+@media (max-width: 480px) {
+  .categories { grid-template-columns: 1fr; }
+  .cards { grid-template-columns: 1fr; }
+  .card-inner { width: 90px; height: 120px; }
+  h1 { font-size: 2rem; }
+}
+</style>
+</head>
+<body>
+
+<div id="welcome">
+  <h1>Ближе друг к другу 💞</h1>
+  <p>Добро пожаловать в игру! Эта игра создана, чтобы помочь парам лучше узнать друг друга и весело провести время.</p>
+  <p>Выберите категорию вопросов, кликните на карточку и узнайте, что скрывается за ней. Чередуйтесь: один задаёт вопрос, другой отвечает.</p>
+  <button onclick="showCategories()">Начать игру</button>
+</div>
+
+<div id="categories" style="display:none;">
+  <h1>Выберите категорию</h1>
+  <div class="categories" id="categoryGrid"></div>
+</div>
+
+<div id="cards" style="display:none;">
+  <h1 id="categoryTitle"></h1>
+  <button class="back-button" onclick="backToCategories()">← Назад к категориям</button>
+  <div class="cards" id="cardGrid"></div>
+</div>
+
+<script>
+const categories = [
+  "О личности 🌿",
+  "Об эмоциях и поведении 💧",
+  "Об отношениях ☀️",
+  "Об опыте и прошлом 🌈",
+  "О мечтах и будущем 🌙",
+  "Динамика отношений 🔄",
+  "Поддержка и свобода 🌸",
+  "Глубинные темы 💫",
+  "Откровения и искренность ❤️"
+];
+
+const questions = {
+  0: ["Что, по-твоему, делает меня именно мной?", "Какие мои привычки тебе особенно нравятся?", "Как ты чувствуешь мой характер: сердце или разум?", "Что помогает мне сохранять спокойствие?", "В каких ситуациях ты видишь во мне силу?", "Что мне даётся труднее всего?", "Если бы я был стихией природы, какой бы?", "Что во мне тебя вдохновляет?", "Какой мой поступок лучше всего показал, кто я?", "Есть ли во мне что-то, что ты всё ещё пытаешься понять?"],
+  1: ["Что для тебя значит любовь на деле?", "Когда я обижаюсь, как ты это замечаешь первым?", "Что может вывести меня из равновесия и как помочь?", "Какие мои слова делают тебя счастливым(ой)?", "Как понять, что я нуждаюсь в поддержке?", "Что я делаю, когда мне грустно?", "Какие эмоции я чаще скрываю и почему?", "Есть ли наш «эмоциональный язык»?", "Как чувствуешь мою нежность?", "Что помогает нам снова почувствовать близость после спора?"],
+  2: ["Что делает наши отношения особыми?", "Какие моменты считаешь ритуалами нашей пары?", "Как понимаешь слово партнёрство?", "Что для тебя значит доверие?", "В каких ситуациях чувствуешь близость?", "Как обычно ведёшь себя во время конфликта?", "Что помогает вернуть тепло после ссоры?", "Как представляешь идеальные отношения?", "Какие границы важны внутри пары?", "Что хотели бы начать делать вместе для укрепления отношений?"],
+  3: ["Какие события детства влияют на твой взгляд на отношения?", "Какие семейные ценности хочешь сохранить?", "Какие ошибки прошлых отношений сделали тебя мудрее?", "Как справлялся(ась) с трудностями в прошлом?", "Какие семейные ритуалы хотел(а) бы перенести?", "Какие страхи уходят корнями в прошлое?", "Кто оказал на тебя наибольшее влияние?", "Какие переживания хотел(а) бы отпустить?", "Какие моменты прошлого вызывают гордость?", "Как опыт научил понимать другого человека?"],
+  4: ["Каким видишь нас через 5–10 лет?", "Какие мечты откладываешь на потом?", "Есть ли цель, которой боишься лишиться?", "Что значит идеальное будущее лично и вместе?", "Какие изменения хотел(а) бы видеть?", "Чему бы посвятил(а) всю энергию без ограничений?", "Какое смелое желание мало кто знает?", "Какие страхи мешают мечтать и как поддержать?", "Что можем создать вместе уникального?", "Какая маленькая мечта сделает счастливым прямо сейчас?"],
+  5: ["Что нас притянуло друг к другу сначала?", "Какие события стали поворотными в отношениях?", "Как переживаем конфликты и справляемся?", "Что помогает отношениям развиваться?", "Какие трудности сделали нас сильнее?", "Как видишь изменения в моём поведении?", "Есть моменты полного взаимопонимания?", "Что можем улучшить в парной динамике?", "Какое совместное воспоминание отражает рост?", "Что помогает нам становиться ближе друг к другу?"],
+  6: ["Когда чувствуешь мою поддержку больше всего?", "Как быть опорой, не нарушая свободу?", "Какие совместные цели сейчас важны?", "Что помогает вдохновлять друг друга?", "Где проходит граница между «мы» и «я»?", "Какие моменты ценишь, когда я остаюсь собой?", "Какой способ восстановления работает лучше?", "Какие личные границы особенно важны?", "Когда мы слишком зависим друг от друга?", "Что помогает оставаться собой и быть близкими?"],
+  7: ["Какие ценности самые важные для нас?", "Что делает наши отношения уникальными?", "Как учимся прощать и принимать несовершенства?", "Какие трудности показали нашу силу?", "Какое самое важное открытие о себе или партнере?", "Как видишь путь наших отношений?", "Какие привычки укрепляют доверие и близость?", "Что помогает становиться лучше как людям?", "Как сохраняем любовь и уважение при разногласиях?", "Что посоветовал бы другим парам для долгих отношений?"],
+  8: ["Что во мне тебя привлекло, но стеснялся(ась) сказать?", "Был ли момент, когда ревновал(а), но не признался(ась)?", "Какое качество хотел(а) бы изменить и почему?", "Что делаю, что выводит из себя, но любишь?", "Есть ли секретное желание для совместной реализации?", "Какой поступок или слово заставляли чувствовать уязвимость?", "Если бы мог(могла) узнать тайну обо мне, что бы?", "Что волнует или пугает тебя в отношениях?", "Какой маленький жест заставляет улыбаться?", "Как «проверить» меня на честность или чувства?"]
+};
+
+// массив акварельных градиентов для карточек
+const watercolorGradients = [
+  "radial-gradient(circle at 30% 30%, rgba(255,182,193,0.6), rgba(255,228,225,0.3))",
+  "radial-gradient(circle at 70% 70%, rgba(173,216,230,0.6), rgba(224,255,255,0.3))",
+  "radial-gradient(circle at 50% 50%, rgba(144,238,144,0.6), rgba(224,255,224,0.3))",
+  "radial-gradient(circle at 20% 80%, rgba(255,255,102,0.6), rgba(255,255,204,0.3))",
+  "radial-gradient(circle at 80% 20%, rgba(221,160,221,0.6), rgba(238,210,238,0.3))",
+  "radial-gradient(circle at 40% 40%, rgba(255,160,122,0.6), rgba(255,218,185,0.3))",
+  "radial-gradient(circle at 60% 60%, rgba(135,206,250,0.6), rgba(176,224,230,0.3))",
+  "radial-gradient(circle at 30% 70%, rgba(255,192,203,0.6), rgba(255,228,225,0.3))",
+  "radial-gradient(circle at 70% 30%, rgba(152,251,152,0.6), rgba(245,255,250,0.3))",
+  "radial-gradient(circle at 50% 80%, rgba(255,215,0,0.6), rgba(255,250,205,0.3))"
+];
+
+function showCategories() {
+  document.getElementById('welcome').style.display = 'none';
+  document.getElementById('categories').style.display = 'block';
+  const grid = document.getElementById('categoryGrid');
+  grid.innerHTML = '';
+  categories.forEach((cat, i) => {
+    const div = document.createElement('div');
+    div.className = 'category-card';
+    div.innerText = cat;
+    div.onclick = () => showCards(i);
+    grid.appendChild(div);
+  });
+}
+
+function showCards(catIndex) {
+  document.getElementById('categories').style.display = 'none';
+  document.getElementById('cards').style.display = 'block';
+  document.getElementById('categoryTitle').innerText = categories[catIndex];
+  const grid = document.getElementById('cardGrid');
+  grid.innerHTML = '';
+  questions[catIndex].forEach((q, i) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.onclick = () => card.classList.toggle('flipped');
+
+    const inner = document.createElement('div');
+    inner.className = 'card-inner';
+
+    const front = document.createElement('div');
+    front.className = 'card-front';
+    front.style.background = watercolorGradients[i % watercolorGradients.length]; // уникальное пятно
+    front.innerText = i + 1; // только номер
+
+    const back = document.createElement('div');
+    back.className = 'card-back';
+    back.innerText = q; // вопрос
+
+    inner.appendChild(front);
+    inner.appendChild(back);
+    card.appendChild(inner);
+    grid.appendChild(card);
+  });
+}
+
+function backToCategories() {
+  document.getElementById('cards').style.display = 'none';
+  document.getElementById('categories').style.display = 'block';
+}
+</script>
+</body>
+</html>
